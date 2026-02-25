@@ -1,0 +1,23 @@
+receivers:
+  filelog:
+    include: ["/var/log/genlog/output.log"]
+
+processors:
+  batch:
+    send_batch_size: 100
+    timeout: 1s       
+
+exporters:
+  kafka:
+    brokers: ["kafka:9093"]
+    topic: "logs"
+    encoding: "otlp_json"
+  debug:
+    verbosity: detailed
+
+service:
+  pipelines:
+    logs:
+      receivers: [filelog]
+      processors: [batch]
+      exporters: [kafka, debug]

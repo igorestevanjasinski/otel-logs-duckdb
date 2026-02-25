@@ -1,0 +1,90 @@
+# Simulação de logs de microserviços (audit-style)
+# 100% JSON audit-aligned para schema enforcement no audit-writer
+# TraceID/SpanID: use "" como arg para invocar CustomFunctions (genlog exige args para funções)
+seed: 12345
+
+templates:
+  # JSON audit-aligned - formato único para filelog/OTel/Kafka
+  - template: '{"timestamp":"{{FormattedDate "2006-01-02T15:04:05.000Z07:00"}}","tenant_id":"{{tenant_id}}","service":"{{service}}","action":"{{action}}","actor_id":"{{username}}","resource":"{{resource_type}}/{{Number 1000 99999}}","outcome":"{{outcome}}","message":"{{message}}","trace_id":"{{TraceID ""}}","span_id":"{{SpanID ""}}","method":"{{httpmethod}}","status":{{httpstatus}},"duration_ms":{{Number 5 500}}}'
+    weight: 1
+
+# Tipos customizados para simular microserviços
+custom_types:
+  level:
+    - INFO
+    - WARN
+    - ERROR
+    - DEBUG
+  service:
+    - api-gateway
+    - auth-service
+    - user-service
+    - order-service
+    - payment-service
+    - inventory-service
+    - notification-service
+    - search-service
+    - cart-service
+    - recommendation-service
+  tenant_id:
+    - tenant-acme
+    - tenant-globex
+    - tenant-initech
+  action:
+    - user.login
+    - user.logout
+    - order.created
+    - order.cancelled
+    - payment.processed
+    - inventory.updated
+    - email.sent
+    - search.completed
+    - cart.updated
+  outcome:
+    - success
+    - failure
+  resource_type:
+    - user
+    - order
+    - payment
+    - cart
+  message:
+    - "User authenticated successfully"
+    - "Request processed"
+    - "Database query executed"
+    - "Cache hit for key"
+    - "Cache miss, fetching from DB"
+    - "Order created"
+    - "Payment processed"
+    - "Inventory updated"
+    - "Email sent"
+    - "Search completed"
+    - "Cart updated"
+    - "Recommendation generated"
+    - "Rate limit exceeded"
+    - "Connection timeout"
+    - "Validation failed"
+    - "Resource not found"
+    - "Internal server error"
+  username:
+    - admin
+    - user
+    - service_account
+    - system
+
+performance:
+  producer_workers: 8
+  consumer_workers: 2
+  channel_buffer: 100000
+  write_batch_size: 1000
+  value_pool_size: 10000
+
+outputs:
+  - type: file
+    config:
+      path: "output.log"
+
+limits:
+  max_count: 50
+  max_duration: "1s"
+  max_size: 1073741824
